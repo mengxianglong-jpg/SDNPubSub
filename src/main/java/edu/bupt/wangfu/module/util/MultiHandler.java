@@ -72,6 +72,24 @@ public class MultiHandler {
 //                break;
 //        }
 //	}
+	public Object v6Receive2(MulticastSocket multicastSocket, byte[] data) {
+		try {
+			ByteArrayInputStream bais = new ByteArrayInputStream(data);
+			//创建一个用于接收数据的数据包
+			DatagramPacket datagramPacket = new DatagramPacket(data, data.length);
+			multicastSocket.receive(datagramPacket);
+			ObjectInputStream ois = new ObjectInputStream(bais);
+			return ois.readObject();
+			//String s = new String(datagramPacket.getData(),0,datagramPacket.getLength());
+			//解码组播数据包
+			//System.out.println(s);
+//			multicastSocket.close();
+//			return new Object();
+		} catch (Exception exception) {
+			exception.printStackTrace();
+		}
+		return null;
+	}
 
 	public Object v6Receive() {
 		try {

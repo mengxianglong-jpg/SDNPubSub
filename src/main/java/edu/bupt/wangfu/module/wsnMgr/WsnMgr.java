@@ -17,6 +17,11 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.stereotype.Component;
 
 import javax.xml.ws.Endpoint;
+import java.io.ByteArrayInputStream;
+import java.io.ObjectInputStream;
+import java.net.DatagramPacket;
+import java.net.Inet6Address;
+import java.net.MulticastSocket;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -228,12 +233,25 @@ public class WsnMgr {
         @Override
         public void run() {
             System.out.println("监听新主题：" + topic + "\t地址：" + address);
-            MultiHandler handler = new MultiHandler(topicPort, address);
-            while (true) {
-                Object msg = handler.v6Receive();
-                //System.out.println(topicPort+"-------"+address);
-                System.out.println("~~~~主题编码地址socket收到消息：" + msg);
+            MulticastSocket multicastSocket = null;
+            try {
+                MultiHandler handler = new MultiHandler(topicPort, address);
+                multicastSocket = new MulticastSocket(topicPort);
+                Inet6Address inetAddress = (Inet6Address) Inet6Address.getByName(address);
+                //多播套接字加入多播组
+                multicastSocket.joinGroup(inetAddress);
+                byte[] data = new byte[8192];
+
+                while (true) {
+                    Object msg = handler.v6Receive2(multicastSocket, data);
+                    //System.out.println(topicPort+"-------"+address);
+                    System.out.println("~~~~主题编码地址socket收到消息：" + msg);
                 onMsgReceive(msg);
+                }
+            } catch (Exception exception) {
+                exception.printStackTrace();
+            } finally {
+                multicastSocket.close();
             }
         }
 

@@ -29,7 +29,7 @@ public class CasePublish1 {
         CasePublish1 pub = new CasePublish1(wsnAddr,sendAddr,"control");
         pub.register();
 
-        for(int i=0;i<10;i++){
+        for(int i=0;i<30;i++){
 //            try {
 //                Thread.sleep(10);
 //            } catch (InterruptedException e) {
