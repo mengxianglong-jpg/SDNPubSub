@@ -36,8 +36,10 @@ public class EncodeUtil {
                 queue.offer(nodes.get(i));
                 EncodeTopicTreeEntry entry = new EncodeTopicTreeEntry();
                 entry.setTopic(nodes.get(i).getTopic());
+                //System.out.println("topic = "+nodes.get(i).getTopic());
                 String encode = prefix + "0" + convert(i);
                 entry.setEncode(encode);
+                //System.out.println("encode = "+encode);
                 entry.setAddress(binary2v6(getAddress(encode)));
                 entry.setEncodeParent(encodeRoot);
                 encodeNodes.add(entry);
@@ -131,6 +133,7 @@ public class EncodeUtil {
             String subString = address.substring(i, i+4);
             result.append(parseByte2HexStr(subString));
         }
+        //System.out.println("result.toString() = "+result.toString());
         return result.toString();
     }
 

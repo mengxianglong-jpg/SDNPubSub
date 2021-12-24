@@ -9,13 +9,11 @@ import org.springframework.stereotype.Component;
 
 import static edu.bupt.wangfu.module.util.Constant.*;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.net.DatagramPacket;
 import java.net.Inet6Address;
 import java.net.MulticastSocket;
+import java.net.UnknownHostException;
 
 /**
  * 提供消息的传输与接收方法
@@ -84,11 +82,18 @@ public class MultiHandler {
 			ByteArrayInputStream bais;
 			ObjectInputStream ois;
 
-			byte[] data = new byte[409600];
+			byte[] data = new byte[409600];//409600
 			bais = new ByteArrayInputStream(data);
+			multicastSocket.setReceiveBufferSize(1024*1024*88);//100
 			//创建一个用于接收数据的数据包
 			DatagramPacket datagramPacket = new DatagramPacket(data, data.length);
 			//接收数据包
+//			int num = (int) (Math.random() * 3 + 1);
+//			try {
+//				Thread.sleep(num*1000);
+//			} catch (InterruptedException e) {
+//				e.printStackTrace();
+//			}
 			multicastSocket.receive(datagramPacket);
 			ois = new ObjectInputStream(bais);
 			multicastSocket.close();
@@ -103,20 +108,48 @@ public class MultiHandler {
 		try {
 			ByteArrayOutputStream baos;
 			ObjectOutputStream oos;
-			baos = new ByteArrayOutputStream();
+			baos = new ByteArrayOutputStream();//没设大小
 			oos = new ObjectOutputStream(baos);
 			oos.writeObject(obj);
 			byte[] msg = baos.toByteArray();
 			//根据主题名返回主题的IP地址
 			Inet6Address inetAddress = (Inet6Address) Inet6Address.getByName(v6addr);
+			//System.out.println("*****inetAddress***"+ inetAddress);
 			//这里的端口没有用，最终转发还是看流表
 			DatagramPacket datagramPacket = new DatagramPacket(msg, msg.length, inetAddress, port);
 			MulticastSocket multicastSocket = new MulticastSocket();
 			multicastSocket.joinGroup(inetAddress);
+//			int num = (int) (Math.random() * 5 + 1);
+//            try {
+//                Thread.sleep(num*1000);
+//            } catch (InterruptedException e) {
+//                e.printStackTrace();
+//            }
 			multicastSocket.send(datagramPacket);//发送数据包
 			multicastSocket.close();
 		} catch (Exception exception) {
 			exception.printStackTrace();
+		}
+	}
+
+//	public static void main(String[] args) {
+//		MultiHandler handler = new MultiHandler(8080, "FF0E:0080:0401:0000:0000:0000:0000:A000");
+//		while (true) {
+//			Object obj = handler.v6Receive();
+//			System.out.println(obj);
+//		}
+//	}
+
+	public static void main(String[] args) {
+		MultiHandler handler = new MultiHandler(8080, "FF0E:0080:0401:0000:0000:0000:0000:A000");
+		for (int i = 0; i < 10; i++) {
+			handler.v6Send(i);
+			System.out.println(i);
+			try {
+				Thread.sleep(10);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 }

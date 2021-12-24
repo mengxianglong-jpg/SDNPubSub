@@ -15,7 +15,12 @@ import java.util.List;
 public class Node {
     //集群名
     private String name;
+    public Node(){
 
+    }
+    public Node(String name){
+        this.name = name;
+    }
     //邻居节点
     private List<Neighbor> neighbors = new ArrayList<>();
 

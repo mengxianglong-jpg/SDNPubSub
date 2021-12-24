@@ -1,9 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?><schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://www.example.org/xsd/" targetNamespace="http://www.example.org/xsd/">
-  <topic xmlns="" name="all:Test:B" type="tns:ComplexType"/>
-  <values xmlns="" name="TESTB1">
-    <b1 type="int">1</b1>
-<b2 type="int">1</b2>
-<b3 type="int">1</b3>
-<b4 type="int">1</b4>
-</values>
-</schema>
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="name" type="xs:string"/>
+
+</xs:schema>

@@ -6,6 +6,7 @@ import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
+import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,7 +24,7 @@ public class SendTopicCommand {
 
     public SendTopicCommand(String managerAddr) {
         this.managerAddr = managerAddr;
-        client = new HttpClient();
+        client = new HttpClient(new MultiThreadedHttpConnectionManager());
     }
 
 

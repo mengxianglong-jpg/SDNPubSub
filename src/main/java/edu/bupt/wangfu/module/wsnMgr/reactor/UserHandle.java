@@ -45,7 +45,7 @@ public class UserHandle extends Handle{
             String topic = task.getTopic();
             Object msg = task.getMsg();
             send.notify(topic, String.valueOf(msg));
-//            System.out.println("消费者获取任务，发送主题：" + topic + "\t消息：" + msg);
+            System.out.println("send.notify，向订阅者发送主题：" + topic + "\t消息：" + msg);
         }
     }
 }

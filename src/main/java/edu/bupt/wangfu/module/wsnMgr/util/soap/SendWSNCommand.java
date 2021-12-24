@@ -6,7 +6,7 @@ import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
-
+import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -35,7 +35,7 @@ public class SendWSNCommand {
         localServiceAddr = receiveAddr;
         wsnAddr = wsnAddress;
         endpointAddr = null;
-        client = new HttpClient();
+        client = new HttpClient(new MultiThreadedHttpConnectionManager());
     }
 
     /**
@@ -85,10 +85,13 @@ public class SendWSNCommand {
         content += "</org:WsnProcess>";
         content += "</soapenv:Body>";
         content += "</soapenv:Envelope>";
+        System.out.println("delay=== "+delay);
         String[] responseValue = send(wsnAddr + "/wsnprocess/",new HashMap<String,String>(), "utf-8", true, content.trim());
 
+        //System.out.println("returnValue= "+returnValue);
         if(responseValue[0].equals("200") && !responseValue[1].contains("failed")) {
             returnValue="ok";
+            //System.out.println("returnValue= "+returnValue);
             SubscribeResponse response = new SubscribeResponse();
             String message = responseValue[1];
             int messageStart = message.indexOf("<ns2:Address>") + 13;
@@ -131,6 +134,7 @@ public class SendWSNCommand {
         System.out.println("content:   "+content);
         try {
             method.setRequestEntity(new StringRequestEntity(content, "text/xml", "utf-8"));
+            //System.out.println("method.setRequestEntity");
         } catch (UnsupportedEncodingException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -142,11 +146,13 @@ public class SendWSNCommand {
                 p.setParameter(entry.getKey(), entry.getValue());
             }
             method.setParams(p);
+            //System.out.println("method.setParams(p)");
         }
         try {
             int status = client.executeMethod(method);
+            //System.out.println("client.executeMethod  === status:"+status);
             counter++;
-            System.out.println("isresponsecounter:"+counter);
+            //System.out.println("isresponsecounter11:"+counter);
             System.out.println("----------5");
             BufferedReader reader = new BufferedReader(new InputStreamReader(method.getResponseBodyAsStream(), charset));
             String line;

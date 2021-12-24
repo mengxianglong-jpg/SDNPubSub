@@ -2,6 +2,7 @@ package edu.bupt.wangfu.module.managerMgr.design;
 
 import edu.bupt.wangfu.config.ControllerConfig;
 import edu.bupt.wangfu.info.device.*;
+import edu.bupt.wangfu.info.message.admin.GroupMessage;
 import edu.bupt.wangfu.info.message.admin.LookUpMsg;
 import edu.bupt.wangfu.module.managerMgr.policyMgr.PolicyUtil;
 import edu.bupt.wangfu.module.managerMgr.util.AllGroups;
@@ -163,7 +164,7 @@ public class PSManagerUI {
          *
          */
         try {
-            UIManager.setLookAndFeel("com.jtattoo.plaf.aluminium.AluminiumLookAndFeel");
+            //UIManager.setLookAndFeel("com.jtattoo.plaf.aluminium.AluminiumLookAndFeel");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -212,7 +213,6 @@ public class PSManagerUI {
         allGroupsPanel = new JPanel();
         allGroupsPanel.setBorder(new LineBorder(Color.LIGHT_GRAY, 1, true));
         groupsMgmt.add(allGroupsPanel);
-
         allGroupsPane = new JPanel();// 所有集群显示窗口
         FlowLayout flowLayout = (FlowLayout) allGroupsPane.getLayout();
         flowLayout.setAlignment(FlowLayout.LEADING);
@@ -471,7 +471,7 @@ public class PSManagerUI {
 
         //队列信息
         queues = new JPanel();
-        groupsInfoTabbedPane.addTab("队列信息", null, queues, null);
+        //groupsInfoTabbedPane.addTab("队列信息", null, queues, null);
 
         // 拓扑
 //        topoManage = new JPanel(new BorderLayout());
@@ -883,7 +883,7 @@ public class PSManagerUI {
 
         //SDN配置信息  HanB
         sdnConfig = new JPanel();
-        visualManagement.addTab("", new ImageIcon("./img/sdnConfig.png"), sdnConfig, null);
+        //visualManagement.addTab("", new ImageIcon("./img/sdnConfig.png"), sdnConfig, null);
         sdnConfig.setLayout(new GridLayout(0,1,0,0));
 
         JLabel ctrl = new JLabel("Controller");
@@ -1321,6 +1321,59 @@ public class PSManagerUI {
         if (allGroupsPane != null) allGroupsPane.removeAll();
         if (fbdnGroupsPanel != null) fbdnGroupsPanel.removeAll();
 
+        //添加新的集群
+        GroupMessage groupMess = new GroupMessage();
+        groupMess.setGroupName("G2");
+        Controller con = new Controller();
+
+        con.setLocalGroupName("G2");
+        con.setGroupControllerAddr("192.168.1.112");
+        Set<String> subs = new HashSet<>();
+        subs.add("event");
+        subs.add("control");
+        groupMess.setSubTopics(subs);
+        groupMess.setController(con);
+        allGroups.getAllGroups().put("G2",groupMess);
+
+        GroupMessage groupMess1 = new GroupMessage();
+        groupMess1.setGroupName("G3");
+        Controller con1 = new Controller();
+
+        con1.setLocalGroupName("G3");
+        con1.setGroupControllerAddr("192.168.1.114");
+        Set<String> subs1 = new HashSet<>();
+        subs1.add("event");
+        subs1.add("control");
+        groupMess1.setSubTopics(subs1);
+        groupMess1.setController(con1);
+        allGroups.getAllGroups().put("G3",groupMess1);
+
+        GroupMessage groupMess2 = new GroupMessage();
+        groupMess2.setGroupName("G4");
+        Controller con2 = new Controller();
+
+        con2.setLocalGroupName("G4");
+        con2.setGroupControllerAddr("192.168.1.115");
+        Set<String> subs2 = new HashSet<>();
+        subs2.add("event");
+        subs2.add("control");
+        groupMess2.setSubTopics(subs2);
+        groupMess2.setController(con2);
+        allGroups.getAllGroups().put("G4",groupMess2);
+
+        GroupMessage groupMess3 = new GroupMessage();
+        groupMess3.setGroupName("G5");
+        Controller con3 = new Controller();
+
+        con3.setLocalGroupName("G5");
+        con3.setGroupControllerAddr("192.168.1.117");
+        Set<String> subs3 = new HashSet<>();
+        subs3.add("event");
+        subs3.add("control");
+        groupMess3.setSubTopics(subs3);
+        groupMess3.setController(con3);
+        allGroups.getAllGroups().put("G5",groupMess3);
+
         if (allGroups.getAllGroups() != null && !allGroups.getAllGroups().isEmpty()) {
             for (final String groupName : allGroups.getAllGroups().keySet()) { // 遍历当前所有集群
                 final JButton groupButton = new JButton(groupName);
@@ -1365,7 +1418,7 @@ public class PSManagerUI {
                                 groupsInfoTabbedPane.setTitleAt(1, ("集群" + currentGroup + "设备"));
                                 groupsInfoTabbedPane.setTitleAt(2, ("集群" + currentGroup + "订阅"));
                                 groupsInfoTabbedPane.setTitleAt(3, ("集群" + currentGroup + "端口"));
-                                groupsInfoTabbedPane.setTitleAt(4, ("集群" + currentGroup + "队列"));
+                                //groupsInfoTabbedPane.setTitleAt(4, ("集群" + currentGroup + "队列"));
                                 //添加交换机和控制器
 //                                if (controllerConf != null) {
 //                                    controllerConf.removeAll();
