@@ -3,10 +3,10 @@
 ### Example user template
 
 # IntelliJ project files
-.idea
-*.iml
-out
-gen
-img
-target
-Logs
+#.idea
+#*.iml
+#out
+#gen
+#img
+#target
+#Logs
