@@ -27,8 +27,13 @@ public class EncodeUtil {
         result.add(encodeRoot);
         LinkedList<TopicTreeEntry> queue = new LinkedList<>();
         queue.offer(root);
-        while (!queue.isEmpty()) {
+        int temp_encodeRoot=0;
+        while (!queue.isEmpty()) {//层序遍历生成主题编码
+            encodeRoot = result.get(temp_encodeRoot++);
+            System.out.println("encodeRoot = "+encodeRoot.getTopic());
+
             root = queue.poll();
+            System.out.println("root = "+root.getTopic());
             List<TopicTreeEntry> nodes = root.getChildList();
             List<EncodeTopicTreeEntry> encodeNodes = new LinkedList<>();
             String prefix = encodeRoot.getEncode();
@@ -36,11 +41,12 @@ public class EncodeUtil {
                 queue.offer(nodes.get(i));
                 EncodeTopicTreeEntry entry = new EncodeTopicTreeEntry();
                 entry.setTopic(nodes.get(i).getTopic());
-                //System.out.println("topic = "+nodes.get(i).getTopic());
+                System.out.println("  topic = "+nodes.get(i).getTopic());
                 String encode = prefix + "0" + convert(i);
                 entry.setEncode(encode);
-                //System.out.println("encode = "+encode);
+                System.out.println("  encode = "+encode);
                 entry.setAddress(binary2v6(getAddress(encode)));
+                System.out.println("  v6Address = "+binary2v6(getAddress(encode)));
                 entry.setEncodeParent(encodeRoot);
                 encodeNodes.add(entry);
             }

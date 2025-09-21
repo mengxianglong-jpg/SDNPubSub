@@ -94,7 +94,7 @@ public class TopoMgr{
     public class HeartTask extends TimerTask{
 
         @Override
-        public void run() {
+        public void run() {//
             for (Switch swt : controller.getOutSwitches().values()) {
                 for (String out : swt.getOutPorts().values()) {
                     Flow flow = RouteUtil.downSysRtFlows(controller, controller.getLocalSwtId(),

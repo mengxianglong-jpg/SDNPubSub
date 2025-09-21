@@ -54,7 +54,7 @@ public class PublishNotificationProcessImpl implements INotificationProcess{
     }
 
     //直接发送给用户
-    public void send2user(String address, String msg) {
+    public void send2user(String address, String msg) {//主题编码地址，消息
         int port = controller.getTopicPort();
         MultiHandler handler = new MultiHandler(port, address);
         handler.v6Send(msg);

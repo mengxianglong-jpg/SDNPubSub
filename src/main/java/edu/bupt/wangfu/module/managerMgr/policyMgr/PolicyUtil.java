@@ -145,7 +145,25 @@ public class PolicyUtil {
         }
         doc.normalize();
         Element root = doc.getDocumentElement();
-        Element targetPolicy = (Element) selectSingleNode("/policyList/policy[@targetTopic='"+policy.getTargetTopic()+"']", root);
+
+        //System.out.println("policy.getTargetTopic()=" + policy.getTargetTopic());
+        Node targetPolicy = null;
+        //System.out.println(root.getNodeName());
+        NodeList list=root.getElementsByTagName("policy");
+        for(int  n=0;n<list.getLength();++n){
+            Element no=	(Element) list.item(n);
+            //System.out.println("no.getNodeName=" + no.getNodeName());
+            //targetPolicy = (Element) selectSingleNode("/policy[@targetTopic='"+policy.getTargetTopic()+"']", root);
+            Element now = (Element)no.getElementsByTagName("targetTopic").item(0);
+            //System.out.println("now.getNodeName=" + now.getNodeName());
+            //System.out.println("text=" + now.getTextContent());
+            //System.out.println("data=" + now.getUserData("targetTopic"));
+            if(now.getTextContent().equals(policy.getTargetTopic())){
+                targetPolicy = no;
+                break;
+            }
+        }
+
         targetPolicy.getParentNode().removeChild(targetPolicy);
         output(doc);
     }
@@ -168,8 +186,33 @@ public class PolicyUtil {
         }
         doc.normalize();
         Element root = doc.getDocumentElement();
-        Element targetPolicy = (Element) selectSingleNode("/policyList/policy[@targetTopic='"+policy.getTargetTopic()+"']", root);
-        targetPolicy.removeChild((Element) targetPolicy.getElementsByTagName( "targetGroup" ) );
+        //System.out.println("policy.getTargetTopic()=" + policy.getTargetTopic());
+        Element targetPolicy = (Element) selectSingleNode("/policyList", root);
+
+        System.out.println(root.getNodeName());
+        NodeList list=root.getElementsByTagName("policy");
+        int n;
+        for(n=0;n<list.getLength();++n){
+            Element no=	(Element) list.item(n);
+            //System.out.println("no.getNodeName=" + no.getNodeName());
+            //targetPolicy = (Element) selectSingleNode("/policy[@targetTopic='"+policy.getTargetTopic()+"']", root);
+            Element now = (Element)no.getElementsByTagName("targetTopic").item(0);
+            //System.out.println("now.getNodeName=" + now.getNodeName());
+            //System.out.println("text=" + now.getTextContent());
+            //System.out.println("data=" + now.getUserData("targetTopic"));
+            if(now.getTextContent().equals(policy.getTargetTopic())){
+                targetPolicy = no;
+                break;
+            }
+        }
+        if(n==list.getLength()){
+            System.out.println("Error！！");
+            return;
+        }
+        //Element targetPolicy = (Element) selectSingleNode("/policyList/policy[@targetTopic='"+policy.getTargetTopic()+"']", root);
+
+        System.out.println("targetTopic=" + targetPolicy.getElementsByTagName("targetTopic").item(0).getTextContent());
+        targetPolicy.removeChild(targetPolicy.getElementsByTagName( "targetGroup" ).item(0) );
         Element targetGroup = doc.createElement("targetGroup");
         for(String groupName : policy.getTargetGroups()){
             Element group = doc.createElement("group");

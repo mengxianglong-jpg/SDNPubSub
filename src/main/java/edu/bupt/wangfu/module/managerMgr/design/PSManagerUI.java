@@ -191,7 +191,7 @@ public class PSManagerUI {
         screenSize = kit.getScreenSize();
         frame.setIconImage(kit.getImage("./img/INT25.png"));
         frame.setResizable(false);
-        frame.setTitle("发布订阅管理器");
+        frame.setTitle("统一消息空间系统");
         frame.setBounds(screenSize.width / 2 - 400, screenSize.height / 2 - 300, 800, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.getContentPane().setLayout(null);
@@ -753,16 +753,22 @@ public class PSManagerUI {
                 group.addActionListener(new ActionListener() {
                     public void actionPerformed(ActionEvent e) {
                         if (group.isSelected()) {
-                            currentTargetGroups.add(groupName);
+                            //System.out.println(groupName + " " +currentTargetGroups.contains(groupName));
+                            if(!currentTargetGroups.contains(groupName)){
+
+                                currentTargetGroups.add(groupName);
+                            }
+
                         } else {
-                            for (String temTG : currentTargetGroups) {
+                            currentTargetGroups.remove(groupName);
+                            /*for (String temTG : currentTargetGroups) {
                                 if (temTG.equals(groupName)) {
                                     currentTargetGroups.remove(temTG);
                                     break;
                                 }
-                            }
+                            }*/
                         }
-                        System.out.print("currentGroups:" + currentTargetGroups);
+                        System.out.print("currentGroups1:" + currentTargetGroups);
                     }
                 });
                 fbdnGroupsPanel.add(group);
@@ -795,24 +801,32 @@ public class PSManagerUI {
                         currentChosenTargetGroups.add(topicsChoosed.getText());
                     }
                 }
+                System.out.println("currentChosenTargetGroups: "+currentChosenTargetGroups);
                 currentPolicy.setTargetGroups(currentChosenTargetGroups);
                 // 使策略生效
                 if (selectedTopic == null) {
                     JOptionPane.showMessageDialog(null, "请选择主题!");
                 }
                 else if (selectedTopic != null) {
-                    policyMap.getPolicyMap().put(selectedTopic,currentPolicy);
+                    //policyMap.getPolicyMap().put(selectedTopic,currentPolicy);  zy
+
                     if(policyMap.getPolicyMap().containsKey(selectedTopic)){
                         if(currentPolicy.getTargetGroups().size() == 0){
+                            System.out.println("Del selectedTopic："+selectedTopic);
                             util.deletePolicy(currentPolicy);
+                            policyMap.getPolicyMap().remove(selectedTopic);
                         }
                         else{
+                            System.out.println("Modify selectedTopic："+selectedTopic);
                             util.modifypolicy( currentPolicy );
+                            policyMap.getPolicyMap().put(selectedTopic,currentPolicy);
                         }
 
                     }
-                    else{
+                    else if(currentChosenTargetGroups.size()!=0){
+                        System.out.println("Add selectedTopic："+selectedTopic);
                         util.addNewPolicy( currentPolicy );
+                        policyMap.getPolicyMap().put(selectedTopic,currentPolicy);
                     }
                     currentPolicyReflash.doClick();
                     JOptionPane.showMessageDialog(null, "策略设置成功!");
@@ -1220,7 +1234,9 @@ public class PSManagerUI {
             tableModel.addRow(new Object[]{
                     aPolicyList.getTargetTopic(),
                     aPolicyList.getTargetGroups().toString()});
+            System.out.println(aPolicyList.getTargetGroups().toString());
         }
+
         policyTable.invalidate();
     }
 
@@ -1690,19 +1706,23 @@ public class PSManagerUI {
                 //向受限集群面板中添加
                 final JCheckBox groups = new JCheckBox(groupName);
                 groups.setSelected(false);
+                //currentTargetGroups.clear();
                 groups.addActionListener(new ActionListener() {
                     public void actionPerformed(ActionEvent e) {
                         if (groups.isSelected()) {
-                            currentTargetGroups.add(currentGroup);
+                            //currentTargetGroups.add(currentGroup);
+                            if(!currentTargetGroups.contains(groupName))
+                            currentTargetGroups.add(groupName);
                         } else {
                             for (String temTG : currentTargetGroups) {
-                                if (temTG.equals(currentGroup)) {
+                                //if (temTG.equals(currentGroup)) {
+                                if (temTG.equals(groupName)) {
                                     currentTargetGroups.remove(temTG);
                                     break;
                                 }
                             }
                         }
-                        System.out.print("currentGroups:" + currentTargetGroups);
+                        System.out.print("currentGroups2:" + currentTargetGroups);
                     }
                 });
                 if (fbdnGroupsPanel != null) {

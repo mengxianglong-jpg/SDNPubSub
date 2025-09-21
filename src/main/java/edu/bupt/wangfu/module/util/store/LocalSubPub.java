@@ -4,10 +4,7 @@ import edu.bupt.wangfu.info.device.User;
 import lombok.Data;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 本地发布订阅情况
@@ -20,6 +17,15 @@ public class LocalSubPub {
 
     //本地发布表，key —— 用户信息，value —— 发布主题
     private Map<User, List<String>> localPubMap = new HashMap<>();
+
+    //本地（用户， 所属wsn地址）
+    private Map<User, String> localUser2Wsn = new HashMap<>();
+
+    //本地（wsn地址，订阅主题）
+    private Map<String, Set<String>> localWsn2Sub = new HashMap<>();
+
+    //本地（wsn地址，发布主题）
+    private Map<String, Set<String>> localWsn2Pub = new HashMap<>();
 
     private ArrayList<String> subList = new ArrayList<>();
 }

@@ -7,6 +7,7 @@ import edu.bupt.wangfu.module.routeMgr.util.*;
 import edu.bupt.wangfu.module.switchMgr.SwitchMgr;
 import edu.bupt.wangfu.module.switchMgr.odl.OvsProcess;
 import edu.bupt.wangfu.module.topicTreeMgr.TopicTreeMgr;
+import edu.bupt.wangfu.module.util.ReadCsv;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -58,6 +59,9 @@ public class RouteMgr {
 
     @Autowired
     OvsProcess ovsProcess;
+
+    @Autowired
+    Graph graph;
 
     /**
      * 根据全局拓扑情况，计算出发布节点与各个订阅节点的距离之和{@code dijkstra}，
@@ -186,5 +190,16 @@ public class RouteMgr {
             }
         }
         return null;
+    }
+
+    public void loadGraph(){
+        List<String> records_users = ReadCsv.readFile("C:\\Users\\27550\\Desktop\\p4test\\wsn.csv");
+        Map<String, String> wsn2switch = new HashMap<>();
+        Map<String, Integer> wsn2port = new HashMap<>();
+        for (String r:records_users) {
+            String[] strs = r.split(","); //分割字符串，得到两个“数”
+            wsn2switch.put(strs[0], strs[1]);
+            wsn2port.put(strs[0], Integer.parseInt(strs[2]));
+        }
     }
 }

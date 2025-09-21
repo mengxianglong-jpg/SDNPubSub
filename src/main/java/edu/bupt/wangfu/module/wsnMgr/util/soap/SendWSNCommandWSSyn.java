@@ -137,7 +137,7 @@ public class SendWSNCommandWSSyn {
         res = res.replaceAll( "&lt;", "<" );
         res = res.replaceAll( "&gt;", ">" );
         res = res.replaceAll( "&quot;", "\"\"" );
-//		System.out.println( "response:  " + res );
+		System.out.println( "response:  " + res );
         return splitString(res,"<address>","</address>");
 	}
 
@@ -181,8 +181,11 @@ public class SendWSNCommandWSSyn {
 	{
 		int from = string.indexOf(start) + start.length();
 		int to = string.indexOf(end);
+		System.out.println(string);
+		System.out.println(end);
+		System.out.println(from + " " + to);
 		return string.substring(from, to);
 	}
 }
 
-	
+

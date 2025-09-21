@@ -23,6 +23,7 @@ public class Manager{
     private String adminV6Addr;
 
     //拓扑维护地址
+
     @Value("${sysV6Addr:FF0E:0000:0000:0000:0001:2345:6790:ABCD}")
     private String sysV6Addr;
 

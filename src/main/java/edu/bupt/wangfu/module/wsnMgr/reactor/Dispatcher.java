@@ -52,7 +52,7 @@ public class Dispatcher {
         for (User user : localSubMap.keySet()) {
             if (localSubMap.get(user).contains(topic)) {
                 Handle handle = handleMap.get(user);
-                //System.out.println("~~~dispatcher user.id: " + user.getId());
+                System.out.println("~~~dispatcher user.id: " + user.getId());
                 handle.handle(task);
             }
         }

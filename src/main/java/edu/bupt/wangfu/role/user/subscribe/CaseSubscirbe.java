@@ -13,7 +13,7 @@ public class CaseSubscirbe {
     private Trans trans;
 
     public static String wsnAddr = "http://127.0.0.1:20500/wsn-core";
-    public static String sendAddr = "http://127.0.0.1:9072/wsn-send";//subscribe
+    public static String sendAddr = "http://127.0.0.1:9076/wsn-send";//subscribe
 
     public CaseSubscirbe(String sendAddr,String wsnAddr,String topic)
     {
@@ -26,7 +26,7 @@ public class CaseSubscirbe {
 
 
     public static void main(String[] args) {
-        CaseSubscirbe sub = new CaseSubscirbe(sendAddr,wsnAddr,"control");//device_failure_more
+        CaseSubscirbe sub = new CaseSubscirbe(sendAddr,wsnAddr,"2");//device_failure_more
         sub.subscibe();
 
     }

@@ -17,7 +17,8 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class TopicUtil {
-    private static final String TOPIC = "./topicMsg.xml";
+    //private static final String TOPIC = "./topicMsg.xml";
+    private static final String TOPIC = "./topicMsg-test.xml";
 
     public String readAll() throws DocumentException {
         SAXReader saxReader = new SAXReader();
@@ -35,12 +36,13 @@ public class TopicUtil {
         root.setTopic( "all");
         root.setLayer( 0 );
         root.setPath(element.getPath());
-        readTopic(element,root);
+        readTopic(element,root);//xml元素，主题树根条目
         return root;
     }
 
     public static List<TopicTreeEntry> getAllNodes(TopicTreeEntry root) {
         List<TopicTreeEntry> allNodes = new LinkedList<>();
+        allNodes.add(root);
         if (root != null) {
             LinkedList<TopicTreeEntry> queue = new LinkedList<>();
             queue.offerLast(root);
@@ -62,11 +64,13 @@ public class TopicUtil {
             while (subElement.hasNext()) {
                 Element ele = (Element) subElement.next();
                 TopicTreeEntry node = new TopicTreeEntry();
+                //System.out.println("topic=" + ele.attributeValue( "name" ) + ", path=" + ele.getPath());
                 node.setTopic(ele.attributeValue( "name" ));
+                node.setBandwidth(Integer.parseInt(ele.attributeValue("bandwidth")));
                 node.setPath(ele.getPath());
                 node.setLayer(root.getLayer()+1);
                 node.setParent(root);
-                readTopic(ele, node);
+                readTopic(ele, node);//递归调用（深度优先）——获取所有主题节点
                 subs.add(node);
             }
             root.setChildList(subs);

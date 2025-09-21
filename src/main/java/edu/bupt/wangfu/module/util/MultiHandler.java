@@ -6,14 +6,12 @@ import edu.bupt.wangfu.module.topicTreeMgr.util.Encode;
 import edu.bupt.wangfu.module.topicTreeMgr.util.EncodeUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import sun.net.util.IPAddressUtil;
 
 import static edu.bupt.wangfu.module.util.Constant.*;
 
 import java.io.*;
-import java.net.DatagramPacket;
-import java.net.Inet6Address;
-import java.net.MulticastSocket;
-import java.net.UnknownHostException;
+import java.net.*;
 
 /**
  * 提供消息的传输与接收方法
@@ -72,7 +70,7 @@ public class MultiHandler {
 //                break;
 //        }
 //	}
-	public Object v6Receive2(MulticastSocket multicastSocket, byte[] data) {
+	public Object v6ReceiveForWsn(MulticastSocket multicastSocket, byte[] data) {
 		try {
 			ByteArrayInputStream bais = new ByteArrayInputStream(data);
 			//创建一个用于接收数据的数据包
@@ -94,7 +92,9 @@ public class MultiHandler {
 	public Object v6Receive() {
 		try {
 			MulticastSocket multicastSocket = new MulticastSocket(port);
+
 			Inet6Address inetAddress = (Inet6Address) Inet6Address.getByName(v6addr);
+			//System.out.println("v6addr="+v6addr);
 			//多播套接字加入多播组
 			multicastSocket.joinGroup(inetAddress);
 			ByteArrayInputStream bais;
@@ -135,8 +135,13 @@ public class MultiHandler {
 			//System.out.println("*****inetAddress***"+ inetAddress);
 			//这里的端口没有用，最终转发还是看流表
 			DatagramPacket datagramPacket = new DatagramPacket(msg, msg.length, inetAddress, port);
+
+			//创建多播socket
 			MulticastSocket multicastSocket = new MulticastSocket();
+
+			//加入多播组
 			multicastSocket.joinGroup(inetAddress);
+
 //			int num = (int) (Math.random() * 5 + 1);
 //            try {
 //                Thread.sleep(num*1000);

@@ -7,11 +7,11 @@ package edu.bupt.wangfu.role.user.publish;/**
 /**
  * Created by-logan on 2020/4/1
  */
-import edu.bupt.wangfu.role.user.publish.Trans;
+
 public class CasePublish {
     private Trans trans;
     public static String wsnAddr = "http://127.0.0.1:20500/wsn-core";//
-    public static String sendAddr = "http://127.0.0.1:9067/wsn-send";//9013
+    public static String sendAddr = "http://127.0.0.1:9061/wsn-send";//9013
     public CasePublish(String sendAddr,String wsnAddr,String topic)
     {
         trans = new Trans(sendAddr,wsnAddr,topic);
@@ -26,14 +26,13 @@ public class CasePublish {
     }
 
     public static void main(String[] args) {
-        for (int i =0;i<10;i++){
-            CasePublish pub = new CasePublish(wsnAddr,sendAddr,"control");
+       for (int i =0;i<1;i++){
+            CasePublish pub = new CasePublish(wsnAddr,sendAddr,"2");
             pub.register();
-            pub.publishmsg("hello data");
+            pub.publishmsg("data");
             System.out.println("Send");
 
         }
-
 
 
     }

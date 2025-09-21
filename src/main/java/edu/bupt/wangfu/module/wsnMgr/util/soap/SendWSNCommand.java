@@ -7,10 +7,20 @@ import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
+import org.apache.commons.httpclient.params.HttpParams;
+import org.apache.http.HttpEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.util.EntityUtils;
+
+import java.io.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -85,7 +95,7 @@ public class SendWSNCommand {
         content += "</org:WsnProcess>";
         content += "</soapenv:Body>";
         content += "</soapenv:Envelope>";
-        System.out.println("delay=== "+delay);
+        //System.out.println("delay=== "+delay);
         String[] responseValue = send(wsnAddr + "/wsnprocess/",new HashMap<String,String>(), "utf-8", true, content.trim());
 
         //System.out.println("returnValue= "+returnValue);
@@ -110,7 +120,7 @@ public class SendWSNCommand {
 
     /**
      * 将<、>切换为xml格式
-     * 
+     *
      * @param string
      * @return
      */
@@ -120,7 +130,62 @@ public class SendWSNCommand {
         return string;
     }
 
-    protected String[] send(String url, Map<String, String> params, String charset, boolean pretty, String content) {
+    protected String[] send(String url, Map<String, String> params, String charset, boolean pretty, String content){
+
+        int statusCode = 0;
+        String res = null;
+        try (CloseableHttpClient client= HttpClients.createDefault()) {
+            //1.创建httpclient对象
+
+            //2.创建post对象
+            HttpPost post=new HttpPost(url);
+            post.addHeader("Content-Type","text/xml");
+//            post.addHeader("CharsetName","UTF-8");
+            post.setEntity(new StringEntity(content, StandardCharsets.UTF_8));
+
+            //3.执行post方法:得到结果
+            CloseableHttpResponse response = client.execute(post);
+            //4.处理结果
+            //1.得到状态码
+            statusCode = response.getStatusLine().getStatusCode();
+            System.out.println(statusCode);
+            //2.得到实体内容
+            HttpEntity entity = response.getEntity();
+            String resp = EntityUtils.toString(entity, "utf-8");
+            System.out.println("resp: " + resp);
+
+            // 解析结果
+            StringBuffer responseBuffer = new StringBuffer();
+            InputStream is = new ByteArrayInputStream( resp.getBytes( charset ) );
+            InputStreamReader isReader = new InputStreamReader(is);
+            BufferedReader reader = new BufferedReader(isReader);
+            String line;
+            System.out.println("----------1");
+            while ((line = reader.readLine()) != null) {
+                System.out.println("----------2");
+                if (pretty)
+                    responseBuffer.append(line).append(System.getProperty("line.separator"));
+                else
+                    responseBuffer.append(line);
+            }
+            System.out.println("----------3");
+            reader.close();
+            System.out.println("----------4");
+            res = responseBuffer.toString();
+            res = res.replaceAll("&lt;", "<");
+            res = res.replaceAll("&gt;", ">");
+            res = res.replaceAll("&quot;", "\"\"");
+            System.out.println("res:  "+res);
+            client.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            //5.关闭连接
+        }
+
+        return new String[] {String.valueOf(statusCode), res};
+    }
+    protected String[] send2(String url, Map<String, String> params, String charset, boolean pretty, String content) {
         StringBuffer response = new StringBuffer();
 //        HttpClient client = new HttpClient();
         PostMethod method = new PostMethod(url);
@@ -134,7 +199,7 @@ public class SendWSNCommand {
         System.out.println("content:   "+content);
         try {
             method.setRequestEntity(new StringRequestEntity(content, "text/xml", "utf-8"));
-            //System.out.println("method.setRequestEntity");
+            System.out.println("method.setRequestEntity");
         } catch (UnsupportedEncodingException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -146,13 +211,13 @@ public class SendWSNCommand {
                 p.setParameter(entry.getKey(), entry.getValue());
             }
             method.setParams(p);
-            //System.out.println("method.setParams(p)");
+            System.out.println("method.setParams(p)");
         }
         try {
             int status = client.executeMethod(method);
-            //System.out.println("client.executeMethod  === status:"+status);
+            System.out.println("client.executeMethod  === status:"+status);
             counter++;
-            //System.out.println("isresponsecounter11:"+counter);
+            System.out.println("isresponsecounter11:"+counter);
             System.out.println("----------5");
             BufferedReader reader = new BufferedReader(new InputStreamReader(method.getResponseBodyAsStream(), charset));
             String line;

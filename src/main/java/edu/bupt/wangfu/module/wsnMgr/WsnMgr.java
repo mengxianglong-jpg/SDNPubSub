@@ -2,8 +2,10 @@ package edu.bupt.wangfu.module.wsnMgr;
 
 import edu.bupt.wangfu.config.ControllerConfig;
 import edu.bupt.wangfu.info.device.Controller;
+import edu.bupt.wangfu.info.device.Queue;
 import edu.bupt.wangfu.info.device.User;
 import edu.bupt.wangfu.module.topicTreeMgr.topicTree.EncodeTopicTree;
+import edu.bupt.wangfu.module.topicTreeMgr.topicTree.EncodeTopicTreeEntry;
 import edu.bupt.wangfu.module.util.MultiHandler;
 import edu.bupt.wangfu.module.util.store.LocalSubPub;
 import edu.bupt.wangfu.module.wsnMgr.reactor.*;
@@ -17,18 +19,15 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.stereotype.Component;
 
 import javax.xml.ws.Endpoint;
-import java.io.ByteArrayInputStream;
-import java.io.ObjectInputStream;
-import java.net.DatagramPacket;
+import java.io.*;
 import java.net.Inet6Address;
 import java.net.MulticastSocket;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.LinkedBlockingQueue;
 
 import static edu.bupt.wangfu.module.util.Constant.PUBLISH;
-import static edu.bupt.wangfu.module.util.Constant.wsnAddr;
+import static edu.bupt.wangfu.module.util.Constant.SUBSCRIBE;
 import static edu.bupt.wangfu.module.wsnMgr.util.GenPubAddress.getPubAddress;
 
 /**
@@ -93,13 +92,75 @@ public class WsnMgr {
     @Autowired
     Selector selector;
 
+    private String wsnAddr;
+
+    private int node_id;
+
     public void start() {
-        new Thread(wsnReceive, "wsnReceive监听").start();
+        new Thread(wsnReceive, "wsnReceive监听").start();//监听主题树
+
+        //从配置文件中读取
+        //File fin = new File("wsnAddr.txt");
+        File fin = new File("out/artifacts/wsn/wsnAddr.txt");
+        FileInputStream fis = null;
+        {
+            try {
+                fis = new FileInputStream(fin);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+        BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+        String ip = null;
+        int id=0;
+        try {
+            ip = br.readLine();
+            id = Integer.parseInt(br.readLine());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        System.out.println("****ip****:"+ip);
+        try {
+            br.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        //开启发布订阅注册服务
+        //System.out.println("ip=" + ip);
+        //ip = "10.128.244.108";
+        String wsnAddr = "http://" + ip +":20500/wsn-core";
+
+        this.wsnAddr = wsnAddr;
+        this.node_id = id;
+
+        System.out.println("wsnAddr=" + wsnAddr);
+        System.out.println("集群:"+controller.getLocalGroupName()+", "+this.node_id+" 号节点");
+
         //开启发布订阅注册服务
         Endpoint endpint = Endpoint.publish(wsnAddr, wsnNotificationProcess);
 
         dispatcher.handleEvents();
     }
+
+    public Set<String> getChildren(String topic ){
+        Set<String> ans = new HashSet<>();
+        ArrayDeque<EncodeTopicTreeEntry> queue = new ArrayDeque<>();
+        for(EncodeTopicTreeEntry entry : this.encodeTopicTree.getNodes()){
+            if(entry.getTopic().equals(topic)){
+                ans.add(entry.getTopic());
+                queue.offer(entry);
+            }
+        }
+        while(!queue.isEmpty()){
+            EncodeTopicTreeEntry entry = queue.poll();
+            queue.addAll(entry.getEncodeChildList());
+            for(EncodeTopicTreeEntry ch : entry.getEncodeChildList()) ans.add(ch.getTopic());
+        }
+        return ans;
+    }
+
+    //以下的代码应该都是由WsnNotificationProcessImpl使用的类和方法,在此处不用细看（zy)
 
     /**
      * 根据用户信息更新本地订阅表
@@ -111,12 +172,18 @@ public class WsnMgr {
         if (subList == null) {
             //当前用户未注册，则添加至本地订阅表，并生成新的handle
             subList = new LinkedList<>();
-            Handle handle = new UserHandle(user);
+            Handle handle = new UserHandle(user);//用于将监听到的主题消息转发给订阅它的用户
             dispatcher.registerHandle(user, handle);
             userExec.execute(handle);
         }
         if (!subList.contains(topic)) {
             subList.add(topic);
+        }
+        //wsn 开启新的监听
+        String encodeAddress = addListener(topic, user);
+        //向控制器上报订阅信息
+        if (encodeAddress != null && !encodeAddress.equals("")) {
+            wsnNotificationProcess.send2controller(topic, user, this.wsnAddr, this.node_id, encodeAddress, SUBSCRIBE);
         }
         localSubMap.put(user, subList);
     }
@@ -138,7 +205,7 @@ public class WsnMgr {
                 messageReceiver.address = address;
                 String listenerName = topic + "Listener";
                 Thread thread = new Thread(messageReceiver, listenerName);
-                System.out.println("***MassageReceiver.address"+address);
+                System.out.println("***MassageReceiver.address："+address);
                 //将新增的主题监听线程保存，集中管理监听线程的生命周期
                 topicListeners.put(listenerName, thread);
                 thread.start();
@@ -179,7 +246,7 @@ public class WsnMgr {
         }else {
             if (isNewSubPub(user, topic, localPubMap)) {
                 //新的发布注册请求，向控制器上报发布信息
-                wsnNotificationProcess.send2controller(topic, user, address, PUBLISH);
+                wsnNotificationProcess.send2controller(topic, user, this.wsnAddr, this.node_id, address, PUBLISH);//主题，用户，主题编码地址，类型
                 //添加至本地发布表中
                 List<String> pubList = localPubMap.get(user);
                 if (pubList == null) {
@@ -188,11 +255,16 @@ public class WsnMgr {
                 if (!pubList.contains(topic)) {
                     pubList.add(topic);
                 }
-                localPubMap.put(user, pubList);
+                //localPubMap.put(user, pubList);
+                //加个锁试试
+                synchronized (LocalSubPub.class) {
+                    localPubMap.put(user, pubList);
+                }
             }else {
                 System.out.println(topic + " 监听已注册");
             }
 
+            //处理这个发布请求
             if (!publishAddress.equals("")) {
                 System.out.println("新增发布监听: " + publishAddress);
                 PublishNotificationProcessImpl impl = new PublishNotificationProcessImpl(encodeTopicTree, controller);
@@ -243,10 +315,10 @@ public class WsnMgr {
                 byte[] data = new byte[8192];
 
                 while (true) {
-                    Object msg = handler.v6Receive2(multicastSocket, data);
+                    Object msg = handler.v6ReceiveForWsn(multicastSocket, data);
                     //System.out.println(topicPort+"-------"+address);
                     System.out.println("~~~~主题编码地址socket收到消息：" + msg);
-                onMsgReceive(msg);
+                    onMsgReceive(msg);
                 }
             } catch (Exception exception) {
                 exception.printStackTrace();
@@ -279,6 +351,7 @@ public class WsnMgr {
 //            }
 //        }, 600000, 1000);
         wsnMgr.start();
+        System.out.println("???");
     }
 
     public void sendTask() {

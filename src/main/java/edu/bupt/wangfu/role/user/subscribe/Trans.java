@@ -35,7 +35,7 @@ public class Trans {
 		UserNotificationProcessImpl implementor = new UserNotificationProcessImpl();
 		recv = new SendWSNCommand(this.receivAddr,this.wsnAddress);
 		Endpoint endpint = Endpoint.publish(this.receivAddr, implementor);
-		System.out.println("id= "+id);
+		//System.out.println("id= "+id);
 		recv.subscribe(id, this.topic);
 	}
 

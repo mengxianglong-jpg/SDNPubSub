@@ -10,7 +10,7 @@ package edu.bupt.wangfu.role.user.publish;/**
 import edu.bupt.wangfu.role.user.publish.Trans;
 public class CasePublish1 {
     private Trans trans;
-    public static String wsnAddr = "http://127.0.0.1:20500/wsn-core";//
+    public static String wsnAddr = "http://10.128.225.241:20500/wsn-core";//
     public static String sendAddr = "http://127.0.0.1:9067/wsn-send";//9013
     public CasePublish1(String sendAddr,String wsnAddr,String topic)
     {
@@ -29,7 +29,7 @@ public class CasePublish1 {
         CasePublish1 pub = new CasePublish1(wsnAddr,sendAddr,"control");
         pub.register();
 
-        for(int i=0;i<30;i++){
+        for(int i=0;i<100;i++){
 //            try {
 //                Thread.sleep(10);
 //            } catch (InterruptedException e) {

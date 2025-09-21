@@ -7,6 +7,7 @@ import edu.bupt.wangfu.info.device.Switch;
 import edu.bupt.wangfu.info.device.User;
 import edu.bupt.wangfu.info.message.admin.GroupMessage;
 import edu.bupt.wangfu.module.queueMgr.QueueMgr;
+import edu.bupt.wangfu.module.routeMgr.util.Graph;
 import edu.bupt.wangfu.module.switchMgr.odl.OvsProcess;
 import edu.bupt.wangfu.module.topicTreeMgr.TopicTreeMgr;
 import edu.bupt.wangfu.module.topicTreeMgr.topicTree.EncodeTopicTree;
@@ -86,6 +87,12 @@ public class ControllerStart {
     @Autowired
     QueueMgr queueMgr;
 
+    @Autowired
+    TopicTreeMgr topicTreeMgr;
+
+    @Autowired
+    public Graph graph;
+
     public class GroupTask extends TimerTask{
 
         @Override
@@ -97,30 +104,37 @@ public class ControllerStart {
             GroupMessage msg = new GroupMessage();
             msg.setController(controller);
             msg.setGroupName(controller.getLocalGroupName());
-            for (Switch swt : controller.getOutSwitches().values()) {
+
+            //对外交换机的对外端口的队列
+            /*for (Switch swt : controller.getOutSwitches().values()) {
                 for (String port : swt.getOutPorts().values()) {
                     String str = ovsProcess.dumpQueues(Integer.parseInt(port));
                     Map<Integer, List<Queue>> queueMap = getQueueInfo(str, Integer.parseInt(port));
                     swt.getQueueMap().putAll(queueMap);
                 }
-            }
+            }*/
             msg.setSwitchMap(controller.getSwitches());
+
+            //订阅主题
             Set<String> subTopics = new HashSet<>();
-            for (User user : localSubPub.getLocalSubMap().keySet()) {
+            for (User user : localSubPub.getLocalSubMap().keySet()) {//根据所有订阅了主题的用户 得到所有被订阅主题
                 List<String> list = localSubPub.getLocalSubMap().get(user);
                 for (String str : list) {
                     subTopics.add(str);
                 }
             }
             msg.setSubTopics(subTopics);
+
+            //发布主题
             Set<String> pubTopics = new HashSet<>();
-            for (User user : localSubPub.getLocalPubMap().keySet()) {
+            for (User user : localSubPub.getLocalPubMap().keySet()) {//同上 得到所有发布的主题
                 List<String> list = localSubPub.getLocalPubMap().get(user);
                 for (String str : list) {
                     pubTopics.add(str);
                 }
             }
             msg.setPubTopics(pubTopics);
+
             handler.v6Send(msg);
         }
     }
@@ -128,20 +142,33 @@ public class ControllerStart {
     public void start() {
         //更新constant 类中的属性值
         PropertiesTest.refreshPro();
+
+        topicTreeMgr.buildTopicTree();
+
+        graph.loadGraph(); //加载拓扑
+
+        graph.loadLocalWsn();//加载wsn信息
+
         //初始化集群，流表预下发
         controllerInit.init();
+
         //启动管理消息监听，接收主题树
         exec.execute(adminListener);
+
         //时间驱动，定时向wsn更新主题树
-        new Timer().schedule(wsnTopicTask, 1000, 15000);
+        //new Timer().schedule(wsnTopicTask, 1000, 15000);
+
         //时间驱动，定时向管理员发送集群内信息
         new Timer().schedule(new GroupTask(), 1000, 20000);
-        topoMgr.start();
-        //启动wsn监听，接收集群内的发布订阅情况
+
+        //topoMgr.start();
+
+        //启动wsn监听，接收集群内的发布订阅情况——在FF0E:0000:0000:0000:0001:2345:6793:ABCD，30003上监听
         exec.execute(wsnListener);
+
         //initQueue();
         //启动队列管理
-        queueMgr.start(exec);
+        //queueMgr.start(exec);
     }
     //Add
     public void initQueue()

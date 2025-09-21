@@ -15,9 +15,7 @@ import java.util.List;
 public class Node {
     //集群名
     private String name;
-    public Node(){
-
-    }
+    public Node(){}
     public Node(String name){
         this.name = name;
     }
@@ -26,4 +24,13 @@ public class Node {
 
     //保存当前节点与目标节点的距离，中间会有过路节点
     private int sum;
+
+    public int id;
+    public Node(int id){
+        this.id = id;
+    }
+    public Boolean hasPub=false;  //是否发布主题
+    public Boolean hasSub=false;  //是否订阅主题
+    private List<String> allPubTopics = new ArrayList<>();;  //本节点发布的所有主题名;
+    private List<String> allSubTopics = new ArrayList<>();;  //本节点订阅的所有主题名;
 }

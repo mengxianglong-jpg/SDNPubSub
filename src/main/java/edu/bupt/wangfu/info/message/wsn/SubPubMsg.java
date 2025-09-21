@@ -16,6 +16,12 @@ public class SubPubMsg extends WsnMessage {
     //当前集群
     private String group;
 
+    //在当前集群的某节点下
+    private int node_id;
+
+    //发布订阅所在的wsn地址
+    private String wsnAddr;
+
     //消息类型，包括发布、订阅、取消发布、取消订阅
     private String type;
 

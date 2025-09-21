@@ -108,7 +108,7 @@ public class ManagerStart {
             int adminPort = controller.getAdminPort();
             String address = controller.getAdminV6Addr();
             MultiHandler handler = new MultiHandler(adminPort, address);
-            System.out.println("向管理员发送集群信息");
+            System.out.println("更新管理员界面的集群信息");
             GroupMessage msg = new GroupMessage();
             msg.setController(controller);
             msg.setGroupName(controller.getLocalGroupName());
@@ -137,7 +137,7 @@ public class ManagerStart {
                 }
             }
             msg.setPubTopics(pubTopics);
-            allGroups.getAllGroups().put(controller.getLocalGroupName(), msg);
+            allGroups.getAllGroups().put(controller.getLocalGroupName(), msg);//key——集群名，value——GroupMessage集群信息
             ui.reloadAllGroup();
 //            System.out.println("====================");
 //            System.out.println("下发主题路径");

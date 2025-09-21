@@ -24,6 +24,8 @@ public class Switch extends DevInfo{
 
     private String id;
 
+    private int device_id;
+
     private double load;
 
     private String userName;

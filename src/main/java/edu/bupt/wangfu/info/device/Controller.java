@@ -122,4 +122,9 @@ public class Controller extends DevInfo{
 
     //保存交换机与邻居的端口对应情况，key——集群名，value——与之相接的交换机端口列表
     private Map<String, List<String>> port2nei = new HashMap<>();
+
+    //
+    private Map<String, String> wsn2switch = new HashMap<>();
+    //
+    private Map<String, Integer> wsn2port = new HashMap<>();
 }

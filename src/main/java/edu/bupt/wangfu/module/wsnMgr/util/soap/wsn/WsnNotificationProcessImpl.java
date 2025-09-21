@@ -4,6 +4,7 @@ import edu.bupt.wangfu.info.device.Controller;
 import edu.bupt.wangfu.info.device.User;
 import edu.bupt.wangfu.info.message.wsn.UserRequestMsg;
 import edu.bupt.wangfu.info.message.wsn.SubPubMsg;
+import edu.bupt.wangfu.module.topicTreeMgr.topicTree.EncodeTopicTreeEntry;
 import edu.bupt.wangfu.module.util.MultiHandler;
 import edu.bupt.wangfu.module.wsnMgr.WsnMgr;
 import edu.bupt.wangfu.module.wsnMgr.util.soap.INotificationProcess;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Component;
 import javax.jws.WebService;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 import static edu.bupt.wangfu.module.util.Constant.*;
 
@@ -61,14 +64,14 @@ public class WsnNotificationProcessImpl implements INotificationProcess{
                     user.setId(id);
                     user.setAddress(userAddress);
                 }
-                //wsn 开启新的监听
-                encodeAddress = wsnMgr.addListener(topic, user);
-                //将该用户订阅信息保存至本地订阅表
-                wsnMgr.registerSub(user, topic);
-                //向控制器上报订阅信息
-                if (encodeAddress != null && !encodeAddress.equals("")) {
-                    send2controller(topic, user, encodeAddress, SUBSCRIBE);
+
+                //将该用户订阅信息保存至本地订阅表，wsn 开启新的监听,向控制器上报订阅信息
+                Set<String> allTopics = wsnMgr.getChildren(topic);
+                for(String entry : allTopics){
+                    wsnMgr.registerSub(user, entry);
                 }
+                //wsnMgr.registerSub(user, topic);
+
                 //向控制器发送用户配置请求
                 delay = Long.parseLong(splitString(notification, "<delay>", "</delay>"));
                 lostRate = Double.parseDouble(splitString(notification, "<lostRate>", "</lostRate>"));
@@ -135,12 +138,14 @@ public class WsnNotificationProcessImpl implements INotificationProcess{
      * @param topic
      * @param user
      */
-    public void send2controller(String topic, User user, String encodeAddress, String type) {
+    public void send2controller(String topic, User user, String wsnAddr, int node_id, String encodeAddress, String type) {
         SubPubMsg subPubMsg = new SubPubMsg();
         subPubMsg.setGroup(controller.getLocalGroupName());
         subPubMsg.setTopic(topic);
         subPubMsg.setType(type);
         subPubMsg.setUser(user);
+        subPubMsg.setWsnAddr(wsnAddr);
+        subPubMsg.setNode_id(node_id);
         subPubMsg.setEncodeAddress(encodeAddress);
         subPubMsg.setSendTime(System.currentTimeMillis());
         int wsnPort = controller.getWsnPort();

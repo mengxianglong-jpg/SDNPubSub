@@ -9,6 +9,7 @@ import lombok.Data;
 public class Neighbor {
     //邻居节点
     public String name;
+    public int id;
 
     //与邻居节点的距离
     public int distance;
